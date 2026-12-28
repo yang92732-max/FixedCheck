@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: fixedcheck
+    runtime: python
+    plan: free
+    autoDeployTrigger: "off"
+    buildCommand: python -m pip install -r requirements.txt && python -m pip check && python -B -m unittest -q
+    startCommand: >-
+      PUBLIC_ORIGIN="${PUBLIC_ORIGIN:-${RENDER_EXTERNAL_URL:?missing Render URL}}"
+      GUNICORN_CMD_ARGS=""
+      gunicorn --bind "0.0.0.0:${PORT:?missing port}" --workers 1 --threads 1 --timeout 60 app:application
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.14"
+      - key: PYTHONDONTWRITEBYTECODE
+        value: "1"
